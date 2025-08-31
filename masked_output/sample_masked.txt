@@ -1,0 +1,6 @@
+********, a *********** male born on **************, residing at 123 Main Street, *******, 
+*****, with Social Security Number 123-45-6789 and phone number **********, 
+visited Easwari Medical Center on **************. 
+His medical record number is *******. 
+He was diagnosed with Type 2 Diabetes and was prescribed Metformin 500mg once daily by Dr. ************. 
+His email address is *******************.

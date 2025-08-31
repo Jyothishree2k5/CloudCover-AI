@@ -1,0 +1,6 @@
+John Doe, a 39-year-old male born on April 12, 1985, residing at 123 Main Street, Chennai, 
+India, with Social Security Number 123-45-6789 and phone number 9876543210, 
+visited Easwari Medical Center on March 15, 2025. 
+His medical record number is MRN1001. 
+He was diagnosed with Type 2 Diabetes and was prescribed Metformin 500mg once daily by Dr. Priya Sharma. 
+His email address is johndoe@example.com.
