@@ -3,6 +3,9 @@ import pandas as pd
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 import os
+import re
+from presidio_analyzer import AnalyzerEngine
+from presidio_anonymizer import AnonymizerEngine
 
 # Folder to watch
 WATCHED_FOLDER = "./watched_folder"
@@ -27,49 +30,54 @@ class FileIngestionHandler(FileSystemEventHandler):
                     print(df.head())
                     self.pass_to_masking_engine(df)
 
+    
+
                 else:
                     print("[WARNING] Unsupported file format.")
             except Exception as e:
                 print(f"[ERROR] Failed to process file: {e}")
 
     def pass_to_masking_engine(self, df):
-        # from presidio_analyzer import AnalyzerEngine
-        # from presidio_anonymizer import AnonymizerEngine
-        # from presidio_anonymizer.entities import AnonymizerConfig
-
         print("[INFO] Passing data to masking engine...")
 
-        # analyzer = AnalyzerEngine()
-        # anonymizer = AnonymizerEngine()
+        analyzer = AnalyzerEngine()
+        anonymizer = AnonymizerEngine()
 
-        # # Columns you want to mask (edit based on your dataset)
-        # columns_to_mask = ['name', 'email', 'phone']
+        # Columns you want to mask (edit based on your dataset)
+        columns_to_mask = ['name', 'email', 'phone', 'aadhaar']
 
-        # def mask_text(text):
-        #     if pd.isna(text):
-        #         return text
-        #     results = analyzer.analyze(text=text, language='en')
-        #     if not results:
-        #         return text
-        #     anonymized_result = anonymizer.anonymize(
-        #         text=text,
-        #         analyzer_results=results,
-        #         anonymizers_config={
-        #             "DEFAULT": AnonymizerConfig("replace", {"new_value": "***"})
-        #         }
-        #     )
-        #     return anonymized_result.text
+        # Helper function: length-preserving redaction
+        def mask_text(text):
+            if pd.isna(text):
+                return text
 
-        # # Apply masking
-        # for col in columns_to_mask:
-        #     if col in df.columns:
-        #         df[col] = df[col].astype(str).apply(mask_text)
+            # Step 1: Presidio entity detection
+            results = analyzer.analyze(text=text, language='en')
 
-        # # Save the output to a new file
-        # output_path = "watched_folder/masked_output.csv"
-        # df.to_csv(output_path, index=False)
-        # print(f"[SUCCESS] Masked data saved to {output_path}")
+            # Step 2: Replace detected entities with '*' (length preserved)
+            masked_text = text
+            for r in sorted(results, key=lambda x: x.start, reverse=True):
+                original_value = text[r.start:r.end]
+                masked_value = '*' * len(original_value)
+                masked_text = masked_text[:r.start] + masked_value + masked_text[r.end:]
 
+            # Step 3: Extra regex for Aadhaar and phone patterns
+            masked_text = re.sub(r'\d{4}\s\d{4}\s\d{4}', lambda x: '*' * len(x.group()), masked_text)
+            masked_text = re.sub(r'\b\d{10}\b', lambda x: '*' * len(x.group()), masked_text)
+
+            return masked_text
+
+        # Apply masking column-wise
+        for col in columns_to_mask:
+            if col in df.columns:
+                df[col] = df[col].astype(str).apply(mask_text)
+
+        # Save the output to a new file
+        output_path = "watched_folder/masked_output.csv"
+        df.to_csv(output_path, index=False)
+        print(f"[SUCCESS] Masked data saved to {output_path}")
+
+   
 # Set up and start observer
 event_handler = FileIngestionHandler()
 observer = Observer()
