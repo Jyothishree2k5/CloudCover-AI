@@ -1,0 +1,3 @@
+John Doe, born on April 12, 1985, residing at 123 Main Street, Chennai, India.
+His Aadhaar number is 1234 5678 9012 and his phone number is 9876543210.
+You can contact him at johndoe@example.com for any queries.
